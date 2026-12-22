@@ -1,0 +1,3 @@
+config BOARD_AUPWSC
+	select SOC_STM32G431XX
+

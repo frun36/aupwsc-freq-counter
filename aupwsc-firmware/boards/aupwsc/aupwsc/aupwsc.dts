@@ -1,0 +1,105 @@
+/dts-v1/;
+#include <st/g4/stm32g431X6.dtsi>
+#include <st/g4/stm32g431k(6-8-b)tx-pinctrl.dtsi>
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+
+/ {
+	model = "Custom STM32G431K6T6 Board";
+	compatible = "vendor,my-g431-board";
+
+	chosen {
+		zephyr,sram = &sram0;
+		zephyr,flash = &flash0;
+		zephyr,console = &usart1;
+		zephyr,shell-uart = &usart1;
+	};
+
+	leds {
+		compatible = "gpio-leds";
+		led_0: led_0 {
+			gpios = <&gpiob 5 GPIO_ACTIVE_HIGH>;
+			label = "LED0";
+		};
+		led_1: led_1 {
+			gpios = <&gpiob 6 GPIO_ACTIVE_HIGH>;
+			label = "LED1";
+		};
+	};
+
+	gpio_keys {
+		compatible = "gpio-keys";
+		button_0: button_0 {
+			gpios = <&gpiob 3 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+			label = "BTN0";
+			zephyr,code = <INPUT_KEY_0>;
+		};
+		button_1: button_1 {
+			gpios = <&gpiob 4 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+			label = "BTN1";
+			zephyr,code = <INPUT_KEY_1>;
+		};
+	};
+
+	aliases {
+		led0 = &led_0;
+		led1 = &led_1;
+		sw0 = &button_0;
+		sw1 = &button_1;
+	};
+};
+
+/*
+
+&clk_hsi {
+    clock-frequency = <DT_FREQ_M(16)>;
+    status = "okay";
+};
+
+&rcc {
+	clocks = <&clk_hsi>;
+	clock-frequency = <DT_FREQ_M(16)>;
+	ahb-prescaler = <1>;
+	apb1-prescaler = <1>;
+	apb2-prescaler = <1>;
+};
+*/
+
+&clk_hse {
+    clock-frequency = <DT_FREQ_M(10)>;
+    hse-bypass;
+	status = "okay";
+};
+
+&pll {
+    div-m = <2>;
+    mul-n = <68>;
+    div-p = <2>;
+    div-q = <2>;
+    div-r = <2>;
+    clocks = <&clk_hse>;
+    status = "okay";
+};
+
+
+&rcc {
+	clocks = <&pll>;
+	clock-frequency = <DT_FREQ_M(170)>;
+	ahb-prescaler = <1>;
+	apb1-prescaler = <1>;
+	apb2-prescaler = <1>;
+};
+
+&gpioa {
+	status = "okay";
+};
+
+&gpiob {
+	status = "okay";
+};
+
+&usart1 {
+	pinctrl-0 = <&usart1_tx_pa9 &usart1_rx_pa10>;
+	pinctrl-names = "default";
+	current-speed = <115200>;
+	status = "okay";
+};
